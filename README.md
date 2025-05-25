@@ -43,40 +43,103 @@ A simple solution to enable full functionality of the Magic Mouse 2 on Ubuntu sy
    source ~/.bashrc
    ```
 
-## Usage
-
-1. Connect your Magic Mouse 2 via Bluetooth
-2. Open a terminal and run:
-   ```bash
-   scroll
-   ```
-
 ## Configuration Options
 
-The script supports the following parameters:
+The script supports the following parameters that can be modified in `scroll.sh`:
 
-- `emulate_scroll_wheel=Y`: Enables scroll wheel emulation
-- `emulate_3button=Y`: Enables three-button mouse emulation
-- `middle_click_3finger=Y`: Enables middle-click with three-finger gesture
-- `scroll_acceleration=Y`: Enables scroll acceleration
-- `scroll_speed=12`: Sets scroll speed (adjustable value)
+| Parameter | Description | Default | Options |
+|-----------|-------------|---------|---------|
+| `SCROLL_SPEED` | Controls the speed of scrolling | 12 | 1-20 (higher = faster) |
+| `EMULATE_SCROLL` | Enables scroll wheel emulation | Y | Y/N |
+| `EMULATE_3BUTTON` | Enables three-button mouse emulation | Y | Y/N |
+| `MIDDLE_CLICK_3FINGER` | Enables middle-click with three-finger gesture | Y | Y/N |
+| `SCROLL_ACCELERATION` | Enables scroll acceleration | Y | Y/N |
 
-To modify these settings, edit the `scroll.sh` script and adjust the parameters as needed.
+### Advanced Configuration
+
+To modify these settings:
+
+1. Open `scroll.sh` in a text editor
+2. Locate the configuration section at the top of the file
+3. Adjust the values according to your preferences
+4. Save the file and run the script again
+
+Example configuration:
+```bash
+# Custom configuration
+SCROLL_SPEED=15              # Faster scrolling
+EMULATE_SCROLL=Y            # Enable scroll wheel
+EMULATE_3BUTTON=Y           # Enable three-button mode
+MIDDLE_CLICK_3FINGER=Y      # Enable three-finger middle click
+SCROLL_ACCELERATION=N       # Disable scroll acceleration
+```
+
+## Usage Examples
+
+### Basic Usage
+```bash
+sudo ./scroll.sh
+```
+
+### Checking Mouse Connection
+```bash
+bluetoothctl devices | grep "Magic Mouse"
+```
+
+### Manual Module Management
+```bash
+# Unload module
+sudo modprobe -r hid-magicmouse
+
+# Load module with custom speed
+sudo modprobe hid-magicmouse scroll_speed=15
+```
 
 ## Troubleshooting
 
-If you encounter issues:
+### Common Issues and Solutions
 
-1. Ensure the Magic Mouse 2 is properly paired via Bluetooth
-2. Check if the `hid-magicmouse` module is loaded:
+1. **Mouse Not Detected**
+   - Ensure Bluetooth is enabled
+   - Check if the mouse is in pairing mode
+   - Try re-pairing the device
+   - Verify with `bluetoothctl devices`
+
+2. **Scrolling Not Working**
+   - Check if the module is loaded: `lsmod | grep hid-magicmouse`
+   - Try adjusting the scroll speed
+   - Ensure `EMULATE_SCROLL=Y` is set
+
+3. **Gestures Not Working**
+   - Verify `EMULATE_3BUTTON=Y` is set
+   - Check if `MIDDLE_CLICK_3FINGER=Y` is enabled
+   - Try reconnecting the mouse
+
+4. **Module Loading Issues**
    ```bash
+   # Check module status
    lsmod | grep hid-magicmouse
-   ```
-3. Try unloading and reloading the module manually:
-   ```bash
+   
+   # Force reload module
    sudo modprobe -r hid-magicmouse
    sudo modprobe hid-magicmouse
    ```
+
+5. **Bluetooth Connection Problems**
+   ```bash
+   # Reset Bluetooth service
+   sudo systemctl restart bluetooth
+   
+   # Check Bluetooth status
+   systemctl status bluetooth
+   ```
+
+### Debug Mode
+
+To enable debug output, run the script with bash debug mode:
+```bash
+bash -x ./scroll.sh
+```
 
 ## Contributing
 
